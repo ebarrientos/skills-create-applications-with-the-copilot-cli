@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// Operações suportadas: adição (+), subtração (-), multiplicação (*) e divisão (/).
+// Operações suportadas: addition (+), subtraction (-), multiplication (*) e division (/).
 const operations = {
   "+": (left, right) => left + right,
   "-": (left, right) => left - right,
