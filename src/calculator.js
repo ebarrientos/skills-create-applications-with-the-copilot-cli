@@ -1,6 +1,39 @@
 #!/usr/bin/env node
 
-// Operações suportadas: addition (+), subtraction (-), multiplication (*) e division (/).
+// Operações suportadas: addition (+), subtraction (-), multiplication (*) e division (/),
+// modulo (%) e power (**); square root (sqrt) recebe um valor.
+const usage =
+  "Uso: node src/calculator.js <número> <+, -, *, /, %, **> <número> ou node src/calculator.js <número> sqrt";
+
+function assertFiniteNumbers(...values) {
+  if (values.some((value) => !Number.isFinite(value))) {
+    throw new Error("Os operandos devem ser números válidos.");
+  }
+}
+
+function modulo(a, b) {
+  assertFiniteNumbers(a, b);
+  if (b === 0) {
+    throw new Error("Não é possível calcular módulo por zero.");
+  }
+
+  return a % b;
+}
+
+function power(base, exponent) {
+  assertFiniteNumbers(base, exponent);
+  return base ** exponent;
+}
+
+function squareRoot(n) {
+  assertFiniteNumbers(n);
+  if (n < 0) {
+    throw new Error("Não é possível calcular a raiz quadrada de um número negativo.");
+  }
+
+  return Math.sqrt(n);
+}
+
 const operations = {
   "+": (left, right) => left + right,
   "-": (left, right) => left - right,
@@ -12,6 +45,8 @@ const operations = {
 
     return left / right;
   },
+  "%": modulo,
+  "**": power,
 };
 
 function calculate(left, operator, right) {
@@ -20,32 +55,41 @@ function calculate(left, operator, right) {
   }
 
   const operation = operations[operator];
-  if (!Number.isFinite(left) || !Number.isFinite(right)) {
-    throw new Error("Os operandos devem ser números válidos.");
-  }
-
+  assertFiniteNumbers(left, right);
   return operation(left, right);
 }
 
-function main(args) {
-  if (args.length !== 3) {
-    throw new Error("Uso: node src/calculator.js <número> <+, -, * ou /> <número>");
-  }
-
-  const [leftInput, operator, rightInput] = args;
-  const left = Number(leftInput);
-  const right = Number(rightInput);
-
-  if (
-    leftInput.trim() === "" ||
-    rightInput.trim() === "" ||
-    !Number.isFinite(left) ||
-    !Number.isFinite(right)
-  ) {
+function parseOperand(input) {
+  const value = Number(input);
+  if (input.trim() === "" || !Number.isFinite(value)) {
     throw new Error("Os operandos devem ser números válidos.");
   }
 
-  console.log(calculate(left, operator, right));
+  return value;
+}
+
+function main(args) {
+  if (args.length < 2 || args.length > 3) {
+    throw new Error(usage);
+  }
+
+  const [leftInput, operator, rightInput] = args;
+  const left = parseOperand(leftInput);
+
+  if (operator === "sqrt") {
+    if (args.length !== 2) {
+      throw new Error(usage);
+    }
+
+    console.log(squareRoot(left));
+    return;
+  }
+
+  if (args.length !== 3) {
+    throw new Error(usage);
+  }
+
+  console.log(calculate(left, operator, parseOperand(rightInput)));
 }
 
 if (require.main === module) {
@@ -57,4 +101,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { calculate };
+module.exports = { calculate, modulo, power, squareRoot };
